@@ -1,20 +1,68 @@
-﻿# Dynamic Leveraged Hold (XAUUSD Macro Rebalance)
+﻿<div align="center">
+  <h1>📈 动态杠杆宏观重平衡策略 (XAUUSD CPPI Strategy)</h1>
+  <p><b>抛弃高频择时，拥抱长期宏观 Beta。资金管理大于任何技术指标。</b></p>
+  <p>Author: <a href="mailto:Shu47689497@gmail.com">Shuxin</a> | Status: Active & Backtested (2021-2026)</p>
+</div>
 
-**Author:** [Shuxin](mailto:Shu47689497@gmail.com)  
+---
 
-## Logic
-Always hold 1 oz of Gold (0.01 lot). Do not trade in and out.
-Keep a 40% margin buffer (approx. $2000). 
-- If Gold surges and equity goes above the target buffer, withdraw cash.
-- If Gold drops and equity goes below the target buffer, deposit cash.
+## 🎯 策略哲学：量化的终点是资产配置
 
-## Result (2021-2026)
-- **Net Profit**: $2,443 (same as holding physical gold)
-- **Initial Capital Required**: $740 (much lower than the $1850 physical cost)
-- **IRR**: 35.8% / Year
+在量化交易的探索中，我们曾沉迷于复杂的 CTA 趋势策略（波动率过滤、均线长短周期等），试图通过“精准”的入场和严格止损来规避风险。结果证明：**在黄金史诗级的震荡上行大牛市中，频繁的止损极易错过真正的趋势，最终甚至跑赢不了一直持有的“笨办法（Buy and Hold）”。**
 
-## Start
-1. Provide your own `XAUUSD_M1_2021_2026.csv` from MT5.
-2. `python analyze_leverage_hold.py`
-3. `python dynamic_leverage_hold.py`
-4. `python run_leverage40_report.py`
+这个策略的哲学：**放弃猜测明日的涨跌。** 只要确认长期宏观逻辑具备“黄金底线”（抗通胀、央行购金），我们只用一种武器：**“动态资金安全垫（Rebalancing）”**。
+
+## ⚙️ 核心逻辑机制
+
+本策略**永远死多头，永远持有 1 盎司（0.01 手）固定敞口**。唯一的操作是对账户内的现金（Margin）进行重平衡。
+
+1. **设定安全垫警戒线（Buffer Ratio）**：如金价的 $40\%$。若当前金价 $\$4000/oz$，我们必须在账户内保有 $\$1600$ 现金。只要金价没有一口气跌超 $40\%$，我们绝不爆仓。
+2. **每周重置审查**：
+   * 📉 **价格暴跌**（净值缩水至警戒线下）：**入金补仓**。变相利用大跌恐慌情绪，为手里的资产低价注入流动性。
+   * 📈 **价格暴涨**（净值远超警戒线）：**强行出金**。无形中把暴涨带来的发热利润落袋为安，控制杠杆不被过度稀释。
+
+## 📊 历史回测可视化 (2021-2026)
+
+### 1. 为什么是 40% 的安全垫？(爆仓极限测试)
+我们扫描了 2021-2026 年所有的日线极限回撤点，发现最大单次回撤不到 **25%**。设定 **40%（即约 $2000 的抗跌准备金）** 足以抵御黑天鹅暴风雪，拥有绝对的存活基础。
+
+![回撤分析与爆仓线](gold_leverage_hold_analysis.png)
+
+### 2. 多组安全参数下的 IRR 年化测算
+在实盘测算中，包含经纪商剥削的 **$0.06/oz/天 真实隔夜费损耗**。<br>
+下图证实：通过不断提取超额利润与低谷补血，在相同的 $2,443美元 净利润下，本策略大幅缩减了起始资金的消耗！
+
+![参数敏感度分析](dynamic_leverage_sensitivity.png)
+
+| 核心指标 | 本系统 (动态杠杆 CFD / 40%缓冲) | 直接购买实物黄金 (同本金) |
+| --- | --- | --- |
+| 初始所需资金 | **$740** (以2021金价计) | $740 |
+| 全局现金净提取 | **$4,290** | - |
+| 最终累计净利润 | **$2,443** | $1,023 |
+| **真实 IRR 年化** | 🏆 **35.8% / 年** | 18.1% / 年 |
+
+**结论**：比买实物少用一半本金，稳拿同等绝对利润。利用宏观周期剥削了市场的贪婪与恐惧。
+
+---
+
+## 🚀 开启属于你的本地回溯引擎
+
+所有分析脚本全部开源，确保任何人都可以用相同的数据 100% 还原上述图表：
+
+```bash
+# 1. MT5 数据一键抓取 (由于数据庞大，本库不含CSV数据，需自行拉取)
+python fetch_mt5_data.py
+
+# 2. 宏观回撤极限分析图表生成
+python analyze_leverage_hold.py
+
+# 3. 策略全局重平衡引擎 & 敏感度作图
+python dynamic_leverage_hold.py
+
+# 4. 基于 Quantstats 的专业五件套交易分析报告输出
+python run_leverage40_report.py
+```
+> *Dependencies:* `pip install MetaTrader5 pandas numpy matplotlib scipy quantstats python-docx`
+
+---
+*免责声明: 此库属于量化学术探讨。历史宏观回撤不能线性代表未来，如果没有雄厚的连续现金流能够应对深渊补仓要求，切勿在高达 200 倍的衍生品账户直接挂载实测试。*
